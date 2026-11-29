@@ -8,7 +8,7 @@ import {
   searchDrugs,
 } from '../engine/interactions.ts';
 import type { SelectedDrug } from '../engine/types.ts';
-import CircadianOrbitCanvas from './CircadianOrbitCanvas.tsx';
+import VitalPulseCanvas from './VitalPulseCanvas.tsx';
 
 type ThemeMode = 'system' | 'light' | 'dark';
 
@@ -262,9 +262,12 @@ export default function IntroApp() {
       </aside>
 
       <div className="content-col">
-        {/* FULL-BLEED INTERACTIVE CIRCADIAN ORBIT HERO */}
+        {/* FULL-BLEED INTERACTIVE VITAL PULSE HERO */}
         <section id="top" className="orbit-hero">
-          <CircadianOrbitCanvas activeDrugIds={heroDrugIds} conflictPairs={conflictPairs} />
+          <VitalPulseCanvas
+            conflictCount={conflictPairs.length}
+            drugCount={heroDrugIds.length}
+          />
 
           <div className="hero-grid">
             <div className="hero-copy">
@@ -274,11 +277,11 @@ export default function IntroApp() {
 
               <h1 className="hero-title">
                 داروها را بچین.
-                <em>تداخل‌ها را روی مدار ببین.</em>
+                <em>ریتم آرام سلامت را حفظ کن.</em>
               </h1>
 
               <p className="hero-lede">
-                روی قرص‌های پنل روبه‌رو بزنید تا قوس‌های تداخل در پس‌زمینه روشن شوند و جدول ۵ نوبتهٔ روزانه (ناشتا تا شب) بدون نیاز به ثبت‌نام چیده شود.
+                روی قرص‌های پنل روبه‌رو بزنید: اگر تداخل داشته باشند موج نبض پس‌زمینه هشدار می‌دهد و وقتی ترکیب ایمن شود ریتم آرام و سبز برمی‌گردد.
               </p>
 
               <div className="cta-row">
@@ -291,7 +294,7 @@ export default function IntroApp() {
               </div>
 
               <span className="canvas-hint">
-                نشانگر را روی مدار بچرخانید یا روی فضای خالی کلیک کنید تا پالس‌های دارویی پرتاب شوند
+                نشانگر را بین کپسول‌های شناور حرکت دهید یا روی پس‌زمینه کلیک کنید
               </span>
             </div>
 
