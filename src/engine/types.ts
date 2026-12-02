@@ -56,5 +56,7 @@ export interface AnalysisReport {
   schedule: Record<TimeSlot, ScheduleSlotItem[]>;
   spacingTips: string[];
   summary: string;
+  /** Selected drugs the offline rules could not check (not in the local database). */
+  uncheckedDrugNames: string[];
   engineUsed: 'offline' | 'hybrid';
 }

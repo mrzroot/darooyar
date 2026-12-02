@@ -108,6 +108,8 @@ describe('drugs outside the offline database', () => {
     assert.ok(!report.summary.includes('تداخل مهمی یافت نشد'), report.summary);
     assert.ok(report.summary.includes('داروی ناشناخته'), report.summary);
     assert.ok(report.summary.includes('در این پایگاه نیست'), report.summary);
+    // the UI must not style this result as an all-clear
+    assert.deepEqual(report.uncheckedDrugNames, ['داروی ناشناخته']);
   });
 
   it('still names unknown drugs when known interactions are found', () => {

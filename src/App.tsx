@@ -489,7 +489,12 @@ export default function App() {
 
           <section
             className={`card summary-banner ${
-              report.interactions.length === 0 ? 'safe' : hasMajor ? 'has-major' : ''
+              hasMajor
+                ? 'has-major'
+                : report.interactions.length === 0 &&
+                    (report.engineUsed === 'hybrid' || report.uncheckedDrugNames.length === 0)
+                  ? 'safe'
+                  : ''
             }`}
           >
             <h2 className="summary-title">

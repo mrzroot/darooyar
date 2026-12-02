@@ -220,6 +220,7 @@ export function analyzeRegimenOffline(selected: SelectedDrug[]): AnalysisReport 
     schedule,
     spacingTips,
     summary,
+    uncheckedDrugNames: unknownNames,
     engineUsed: 'offline',
   };
 }
