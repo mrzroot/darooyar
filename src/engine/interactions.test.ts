@@ -73,3 +73,26 @@ describe('analyzeRegimenOffline', () => {
     assert.equal(safe.interactions.length, 0);
   });
 });
+
+describe('multi-dose spacing', () => {
+  const slotsOf = (report: ReturnType<typeof analyzeRegimenOffline>, faName: string) =>
+    Object.entries(report.schedule).filter(([, items]) => items.some((i) => i.faName === faName)).map(([slot]) => slot);
+
+  it('keeps every calcium and iron dose away from fasting levothyroxine', () => {
+    const report = analyzeRegimenOffline([
+      makeSelected('levothyroxine', 'لووتیروکسین'),
+      makeSelected('calcium', 'کلسیم', 3),
+      makeSelected('iron', 'قرص آهن', 2),
+    ]);
+    for (const name of ['کلسیم', 'قرص آهن']) {
+      const slots = slotsOf(report, name);
+      assert.ok(!slots.includes('fasting') && !slots.includes('morning'), `${name} in ${slots}`);
+    }
+  });
+
+  it('warns instead of claiming separation when iron and calcium share a slot', () => {
+    const report = analyzeRegimenOffline([makeSelected('calcium', 'کلسیم', 3), makeSelected('iron', 'قرص آهن', 2)]);
+    assert.ok(report.spacingTips.some((t) => t.startsWith('هشدار')));
+    assert.ok(!report.spacingTips.some((t) => t.includes('نوبت‌های جدا')));
+  });
+});

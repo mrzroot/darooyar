@@ -76,10 +76,17 @@ function resolveSlotsForDrug(
   catalogDrug: Drug | undefined,
   selectedIds: Set<string>,
 ): { slots: TimeSlot[]; overrideNote?: string } {
+  // Calcium and iron block levothyroxine absorption: keep every dose out of the fasting/morning window.
+  const awayFromLevo = selectedIds.has('levothyroxine') && ['calcium', 'iron'].includes(item.drugId ?? '');
   if (item.timesPerDay === 3) {
-    return { slots: ['morning', 'noon', 'night'] };
+    return awayFromLevo
+      ? { slots: ['noon', 'evening', 'night'], overrideNote: 'همه نوبت‌ها با فاصله از لووتیروکسین ناشتا' }
+      : { slots: ['morning', 'noon', 'night'] };
   }
   if (item.timesPerDay === 2) {
+    if (awayFromLevo) {
+      return { slots: ['noon', 'night'], overrideNote: 'هر دو نوبت با فاصله از لووتیروکسین ناشتا' };
+    }
     if (catalogDrug?.mealTiming === 'before_meal') {
       return { slots: ['fasting', 'evening'] };
     }
@@ -128,6 +135,12 @@ export function buildDailySchedule(selected: SelectedDrug[]): {
 
   const selectedIds = new Set(selected.map((s) => s.drugId).filter(Boolean) as string[]);
   const spacingTips: string[] = [];
+  const slotsOf = (drugId: string) =>
+    new Set(
+      selected
+        .filter((s) => s.drugId === drugId)
+        .flatMap((s) => resolveSlotsForDrug(s, findDrugById(s.drugId), selectedIds).slots),
+    );
 
   if (selectedIds.has('levothyroxine') && (selectedIds.has('calcium') || selectedIds.has('iron'))) {
     spacingTips.push(
@@ -135,14 +148,24 @@ export function buildDailySchedule(selected: SelectedDrug[]): {
     );
   }
   if (selectedIds.has('iron') && selectedIds.has('calcium')) {
+    const ironSlots = slotsOf('iron');
+    const shared = [...slotsOf('calcium')].filter((slot) => ironSlots.has(slot));
     spacingTips.push(
-      'فاصله ۲ ساعته آهن و کلسیم: کلسیم جذب آهن را کم می‌کند؛ در این برنامه یکی در نوبت ظهر و دیگری در عصر قرار گرفته است.',
+      shared.length === 0
+        ? 'فاصله ۲ ساعته آهن و کلسیم: کلسیم جذب آهن را کم می‌کند؛ در این برنامه آهن و کلسیم در نوبت‌های جدا قرار گرفته‌اند.'
+        : 'هشدار: با این تعداد نوبت، آهن و کلسیم در یک نوبت افتاده‌اند و فاصله ۲ ساعته رعایت نمی‌شود. برای تنظیم ساعت مصرف با داروساز مشورت کنید.',
     );
   }
   if (selectedIds.has('ciprofloxacin') && (selectedIds.has('calcium') || selectedIds.has('iron'))) {
     spacingTips.push(
       'فاصله آنتی‌بیوتیک سیپروفلوکساسین با آهن و کلسیم/لبنیات: حداقل ۲ ساعت قبل یا ۴ ساعت بعد مصرف شود.',
     );
+    const ciproSlots = slotsOf('ciprofloxacin');
+    if ([...slotsOf('calcium'), ...slotsOf('iron')].some((slot) => ciproSlots.has(slot))) {
+      spacingTips.push(
+        'هشدار: در این برنامه سیپروفلوکساسین با آهن یا کلسیم در یک نوبت افتاده است. برای جدا کردن ساعت‌ها با داروساز مشورت کنید.',
+      );
+    }
   }
   if (selectedIds.has('iron')) {
     spacingTips.push('نکته جذب آهن: از مصرف چای و قهوه تا ۲ ساعت پیش و پس از قرص آهن خودداری کنید.');
