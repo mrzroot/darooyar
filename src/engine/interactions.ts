@@ -197,13 +197,22 @@ export function analyzeRegimenOffline(selected: SelectedDrug[]): AnalysisReport 
   const majorCount = interactions.filter((i) => i.severity === 'major').length;
   const moderateCount = interactions.filter((i) => i.severity === 'moderate').length;
 
+  // Free-text drugs (no drugId) are invisible to the offline rules, so silence about them is not safety.
+  const unknownNames = selected.filter((item) => !findDrugById(item.drugId)).map((item) => item.faName);
+  const unknownList = `${unknownNames.length} دارو (${unknownNames.join('، ')})`;
+
   let summary: string;
   if (selected.length === 0) {
     summary = 'هنوز دارویی انتخاب نشده است.';
+  } else if (interactions.length === 0 && unknownNames.length > 0) {
+    summary = `تداخلی در پایگاه داخلی پیدا نشد، اما ${unknownList} در این پایگاه نیست و تداخل‌های آن بررسی نشده است؛ پس نبودِ هشدار به معنی بی‌خطر بودن این برنامه نیست. پیش از مصرف هم‌زمان با پزشک یا داروساز مشورت کنید.`;
   } else if (interactions.length === 0) {
     summary = `بین ${selected.length} داروی ثبت‌شده در پایگاه داخلی تداخل مهمی یافت نشد. برنامه مصرف روزانه بر اساس بهترین زمان جذب تنظیم شده است.`;
   } else {
     summary = `در بررسی ${selected.length} دارو، ${majorCount} تداخل مهم و ${moderateCount} تداخل نیازمند احتیاط شناسایی شد. لطفاً پیش از تغییر خودسرانه داروها با پزشک یا داروساز مشورت کنید.`;
+    if (unknownNames.length > 0) {
+      summary += ` همچنین ${unknownList} در پایگاه داخلی نیست و تداخل‌های آن بررسی نشده است.`;
+    }
   }
 
   return {

@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeRegimenOffline, searchDrugs } from './interactions.ts';
+import { analyzeRegimenWithGemini } from './gemini.ts';
 import type { SelectedDrug } from './types.ts';
 
 function makeSelected(drugId: string, faName: string, timesPerDay: 1 | 2 | 3 = 1): SelectedDrug {
@@ -94,5 +95,56 @@ describe('multi-dose spacing', () => {
     const report = analyzeRegimenOffline([makeSelected('calcium', 'کلسیم', 3), makeSelected('iron', 'قرص آهن', 2)]);
     assert.ok(report.spacingTips.some((t) => t.startsWith('هشدار')));
     assert.ok(!report.spacingTips.some((t) => t.includes('نوبت‌های جدا')));
+  });
+});
+
+describe('drugs outside the offline database', () => {
+  it('does not present an unknown drug as interaction-free', () => {
+    const report = analyzeRegimenOffline([
+      makeSelected('warfarin', 'وارفارین'),
+      { id: 'custom-1', faName: 'داروی ناشناخته', timesPerDay: 1 },
+    ]);
+    assert.equal(report.interactions.length, 0);
+    assert.ok(!report.summary.includes('تداخل مهمی یافت نشد'), report.summary);
+    assert.ok(report.summary.includes('داروی ناشناخته'), report.summary);
+    assert.ok(report.summary.includes('در این پایگاه نیست'), report.summary);
+  });
+
+  it('still names unknown drugs when known interactions are found', () => {
+    const report = analyzeRegimenOffline([
+      makeSelected('warfarin', 'وارفارین'),
+      makeSelected('ibuprofen', 'ایبوپروفن'),
+      { id: 'custom-1', faName: 'داروی ناشناخته', timesPerDay: 1 },
+    ]);
+    assert.ok(report.interactions.length > 0);
+    assert.ok(report.summary.includes('داروی ناشناخته'), report.summary);
+  });
+});
+
+describe('analyzeRegimenWithGemini', () => {
+  it('sends the API key in the x-goog-api-key header, not in the URL', async () => {
+    const realFetch = globalThis.fetch;
+    let calledUrl = '';
+    let calledHeaders: Record<string, string> = {};
+    globalThis.fetch = (async (url: string, init: RequestInit) => {
+      calledUrl = String(url);
+      calledHeaders = init.headers as Record<string, string>;
+      const text = JSON.stringify({ summary: 'ok', interactions: [], spacingTips: [] });
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }), { status: 200 });
+    }) as typeof fetch;
+    try {
+      const selected = [makeSelected('warfarin', 'وارفارین')];
+      await analyzeRegimenWithGemini({
+        apiKey: ' test-key-123 ',
+        selected,
+        offlineReport: analyzeRegimenOffline(selected),
+      });
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+    assert.ok(!calledUrl.includes('test-key-123'), calledUrl);
+    assert.ok(!calledUrl.includes('key='), calledUrl);
+    assert.ok(calledUrl.endsWith('/models/gemini-2.5-flash:generateContent'), calledUrl);
+    assert.equal(calledHeaders['x-goog-api-key'], 'test-key-123');
   });
 });
