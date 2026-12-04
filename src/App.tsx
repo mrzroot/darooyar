@@ -45,6 +45,7 @@ export default function App() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const hasApiKey = apiKey.trim().length > 0;
 
   useEffect(() => {
@@ -323,15 +324,27 @@ export default function App() {
         <label className="section-label" htmlFor="drug-search-input">
           جستجو و افزودن دارو (نام فارسی، انگلیسی یا اسم تجاری مثل ژلوفن، پلاویکس، گلوکوفاژ)
         </label>
-        <div className="search-wrapper">
+        <div
+          className="search-wrapper"
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setShowDropdown(false);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && showDropdown) {
+              e.preventDefault();
+              searchInputRef.current?.focus();
+              setShowDropdown(false);
+            }
+          }}
+        >
           <input
+            ref={searchInputRef}
             id="drug-search-input"
             type="text"
             className="text-input"
             placeholder="مثلاً: لووتیروکسین، آسپرین، پلاویکس، امپرازول، قرص آهن..."
             value={query}
             onFocus={() => setShowDropdown(true)}
-            onBlur={() => setTimeout(() => setShowDropdown(false), 180)}
             onChange={(e) => {
               setQuery(e.target.value);
               setShowDropdown(true);
@@ -339,14 +352,15 @@ export default function App() {
           />
 
           {showDropdown && (
-            <div className="search-results" role="listbox">
+            <div className="search-results" role="group" aria-label="نتایج جستجو">
               {searchResults.map((drug) => (
                 <button
                   key={drug.id}
                   type="button"
                   className="search-item"
-                  onMouseDown={(e) => {
-                    e.preventDefault();
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    searchInputRef.current?.focus();
                     addCatalogDrug(drug);
                   }}
                 >
@@ -363,8 +377,9 @@ export default function App() {
                 <button
                   type="button"
                   className="search-item"
-                  onMouseDown={(e) => {
-                    e.preventDefault();
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    searchInputRef.current?.focus();
                     addCustomDrug();
                   }}
                 >
