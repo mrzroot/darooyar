@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/banner.svg" alt="darooyar banner" width="100%" />
+  <a href="https://mrzroot.github.io/darooyar/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/mrz-banner-dark.svg"><img src=".github/assets/mrz-banner-light.svg" alt="Darooyar (دارویار خانواده): Family medication checker & planner" width="100%"></picture></a>
 </p>
 
 <p align="center">

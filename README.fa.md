@@ -1,3 +1,5 @@
+<p align="center"><a href="https://mrzroot.github.io/darooyar/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/mrz-banner-dark.svg"><img src=".github/assets/mrz-banner-light.svg" alt="Darooyar (دارویار خانواده): Family medication checker & planner" width="100%"></picture></a></p>
+
 <div dir="rtl">
 
 # دارویار خانواده (`darooyar`)
