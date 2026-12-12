@@ -6,7 +6,7 @@
   --ink: #0f2526;
   --muted: #496768;
   --teal: #0b4f54;
-  --mint: #147855;
+  --mint: #116847;
   --mint-soft: rgba(20, 120, 85, 0.14);
   --coral: #c83e2b;
   --coral-soft: rgba(200, 62, 43, 0.14);
@@ -415,7 +415,7 @@ html[data-theme-mode='system'] .mrz-tt::after {
 .med-pill.conflict {
   background: var(--coral);
   border-color: var(--coral);
-  color: #ffffff;
+  color: var(--surface);
 }
 
 .live-alert {
@@ -516,7 +516,7 @@ html[data-theme-mode='system'] .mrz-tt::after {
   font-size: 12.5px;
 }
 
-.slot-col h4 {
+.slot-col h3 {
   margin: 0 0 8px;
   color: #f6be65;
   font-size: 12.5px;
@@ -564,7 +564,7 @@ html[data-theme-mode='system'] .mrz-tt::after {
   font-size: 13px;
 }
 
-.stage-box h4 {
+.stage-box h3 {
   margin: 0 0 6px;
   font-size: 12px;
   color: var(--teal);

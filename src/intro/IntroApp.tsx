@@ -261,7 +261,7 @@ export default function IntroApp() {
         </div>
       </aside>
 
-      <div className="content-col">
+      <main className="content-col">
         {/* FULL-BLEED INTERACTIVE VITAL PULSE HERO */}
         <section id="top" className="orbit-hero">
           <VitalPulseCanvas
@@ -349,7 +349,7 @@ export default function IntroApp() {
           </div>
         </section>
 
-        <main className="inner-main">
+        <div className="inner-main">
           {/* 5-SLOT FRIDGE DOOR SCHEDULE SIMULATOR */}
           <section id="schedule" className="sec rv">
             <h2 className="sec-h">برنامه ۵ نوبتهٔ درِ یخچال — داستان تنظیم نسخه</h2>
@@ -391,7 +391,7 @@ export default function IntroApp() {
                   const items = scheduleReport.schedule[slot.key];
                   return (
                     <div key={slot.key} className="slot-col">
-                      <h4>{slot.label.split('(')[0].trim()}</h4>
+                      <h3>{slot.label.split('(')[0].trim()}</h3>
                       {items.length === 0 ? (
                         <span style={{ opacity: 0.5 }}>—</span>
                       ) : (
@@ -439,15 +439,15 @@ export default function IntroApp() {
 
               <div className="pipeline-3">
                 <div className="stage-box">
-                  <h4>۱. ورودی خام</h4>
+                  <h3>۱. ورودی خام</h3>
                   <div>{revealHidden(searchQuery) || '—'}</div>
                 </div>
                 <div className="stage-box">
-                  <h4>۲. رشتهٔ نرمال‌شده</h4>
+                  <h3>۲. رشتهٔ نرمال‌شده</h3>
                   <div>{searchLab.normalized || '—'}</div>
                 </div>
                 <div className="stage-box">
-                  <h4>۳. داروهای یافت‌شده ({toFa(searchLab.matches.length)})</h4>
+                  <h3>۳. داروهای یافت‌شده ({toFa(searchLab.matches.length)})</h3>
                   <div>
                     {searchLab.matches.slice(0, 3).map((m) => m.faName).join(' · ') ||
                       'در لیست ۲۹تایی نبود'}
@@ -464,7 +464,7 @@ export default function IntroApp() {
               هرگز داروی قلب، فشار خون، دیابت، تیروئید یا رقیق‌کننده‌های خون را خودسرانه قطع نکنید. این ابزار صرفاً آگاهی‌رسان و نظم‌دهندهٔ برنامه روزانه است.
             </p>
 
-            <div className="table-wrap">
+            <div className="table-wrap" tabIndex={0}>
               <table>
                 <thead>
                   <tr>
@@ -538,8 +538,8 @@ export default function IntroApp() {
               </a>
             </div>
           </footer>
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }
